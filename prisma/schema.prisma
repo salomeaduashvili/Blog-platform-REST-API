@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model comment {
+  id        Int      @id @default(autoincrement())
+  content   String   @db.VarChar(255)
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  postId    Int
+  authorId  Int
+  user      user     @relation(fields: [authorId], references: [id])
+  post      post     @relation(fields: [postId], references: [id])
+}
+
+model post {
+  id        Int       @id @default(autoincrement())
+  content   String    @db.VarChar(255)
+  createdAt DateTime  @default(now()) @db.Timestamp(6)
+  updatedAt DateTime? @db.Timestamp(6)
+  authorId  Int
+  image     String?   @db.VarChar(255)
+  title     String    @db.VarChar(255)
+  comment   comment[]
+  user      user      @relation(fields: [authorId], references: [id])
+}
+
+model role {
+  id   Int    @id @default(autoincrement())
+  name String @db.VarChar(255)
+  user user[]
+}
+
+model user {
+  id           Int       @id @default(autoincrement())
+  name         String    @db.VarChar(255)
+  email        String    @unique @db.VarChar(255)
+  password     String    @db.VarChar(255)
+  roleId       Int       @default(2)
+  otpCode      String?   @db.VarChar(6)
+  otpExpiresAt DateTime? @db.Timestamp(6)
+  otpAttempts  Int?      @default(0)
+  profileImage String?   @db.VarChar(255)
+  comment      comment[]
+  post         post[]
+  role         role      @relation(fields: [roleId], references: [id])
+}
